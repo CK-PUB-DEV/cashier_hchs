@@ -6845,12 +6845,14 @@ class CashierControllerV2 extends Controller
                 ->select('chrngtrans.id', 'ornum', 'transdate', 'totalamount', 'amountpaid', 'studid', 'particulars', 'terminalno', 'transby', 'studname', 'posted', 'sid', 'glevel', 'name', 'cancelled', 'paymenttype.description')
                 ->join('users', 'chrngtrans.transby', '=', 'users.id')
                 ->join('paymenttype', 'chrngtrans.paytype', '=', 'paymenttype.description')
-                ->where('terminalno', $terminalid)
-                ->where('ornum', 'like', '%'. $search . '%')
+                ->when($terminalid !== 'all', function($q) use ($terminalid) {
+                    $q->where('terminalno', $terminalid);
+                })
                 ->whereBetween('transdate', [$from, $to])
-                ->orWhere('terminalno', $terminalid)
-                ->where('studname', 'like', '%'. $search . '%')
-                ->whereBetween('transdate', [$from, $to])
+                ->where(function($q) use ($search) {
+                    $q->where('ornum', 'like', '%'. $search . '%')
+                      ->orWhere('studname', 'like', '%'. $search . '%');
+                })
                 ->orderBy('ornum', 'DESC')
                 ->get();
 

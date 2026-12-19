@@ -892,6 +892,7 @@
                             <label>Terminal</label>
                             <select id="v2_transactionterminalno" class="form-control">
                                 @if(auth()->user()->email == 'ckgroup' || auth()->user()->type == 15)
+                                    <option value="all">All Terminals</option>
                                     @foreach(DB::table('chrngterminals')->get() as $terminal)
                                         @if($terminal->owner == auth()->user()->id)
 
